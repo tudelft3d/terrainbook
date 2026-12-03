@@ -104,16 +104,21 @@ We describe below how both LoS, viewshed, and SVF queries can be implemented for
 
 === Visibility in TINs
 
-Using the depth-sort algorithm for arbitrary triangles would require using a BSP-tree for indexing and sorting the triangles, and some triangles would need to be decomposed, as explained above.
-@fig:acyclicity shows one simple example.
+The depth-sort (painter's) algorithm described above draws the triangles from the furthest to the closest, which assumes that they can be put in such an order.
+For arbitrary triangles, this is not always possible.
+@fig:acyclicity shows the simplest example, seen from above with the viewpoint $v$ in the middle: each of the 3 triangles is partly in front of the next one, like 3 playing cards laid in a circle where each card rests on the next.
+This is called a _cycle_: as in the game rock-paper-scissors, there is no winner, ie no triangle is the furthest one and can be drawn first.
+The only way out is to _decompose_ one of the triangles, ie to cut it into 2 pieces (as for $O_2$ in @fig:depthsort_issues), after which the pieces can be sorted.
+For a whole TIN, this requires indexing and sorting the triangles with a BSP-tree and cutting some of them, which is complex and slow.
 #notefigure(
   image("./figs/acyclicity.pdf", width: 100%),
-  caption: [The 3 triangles $tau_1$, $tau_2$, and $tau_3$ form a cycle when viewed from the viewpoint $v$, and it is not possible to sort them from furthest to closest (without decomposing them).],
+  caption: [Seen from above, with the viewpoint $v$ in the middle: the 3 triangles $tau_1$, $tau_2$, and $tau_3$ form a cycle (each is partly in front of the next one), and it is not possible to sort them from furthest to closest without decomposing them.],
   dy: -100pt,
 ) <fig:acyclicity>
 
-However, it has been proven that Delaunay triangulations are _acyclic_ for any fixed viewpoint.
-In other words, the in-front/behind relationship for the triangles of a DT, with respect to a given viewpoint, is acyclic (see @fig:ordering_triangles).
+However, it has been proven that Delaunay triangulations are _acyclic_ for any fixed viewpoint, ie such cycles never occur.
+Wherever $v$ is, the triangles of a DT can always be sorted from the closest to the furthest (see @fig:ordering_triangles), and no triangle ever needs to be cut.
+If a TIN is not a DT, it can thus first be retriangulated as a DT, using the same vertices; observe however that this slightly modifies the surface, since the elevation of a location is then interpolated in a different triangle.
 #notefigure(
   image("./figs/ordering_triangles.pdf", width: 100%),
   caption: [The triangles in a DT can be ordered in an in-front/behind manner when viewed from a viewpoint.],
@@ -170,10 +175,25 @@ One alternative solution is shown in @fig:viewshed\b: it involves sampling the g
 Observe that, along $v q_i$, it is possible that a point far from $v$ is visible, while several closer points are not; @fig:viewshed\c gives an example.
 
 One solution involves using so-called _tangents_.
+A tangent is the line of sight from $v$ that just touches (grazes) the highest obstacle seen so far along the ray.
+Since it always starts at $v$, it can be stored as a single value: its slope, ie the difference in elevation between the obstacle and $v$ divided by their horizontal distance.
+Comparing a cell with the tangent thus means comparing 2 slopes: that of the line from $v$ to the top of the cell, and that of the tangent.
 The current tangent $t_"cur"$ is first initialised as a vector pointing downwards.
 Then, starting at $v$, we walk along the ray $v q_i$, and for each cell intersected its elevation $z$ is compared to the elevation of $t_"cur"$ at that location.
 If $z$ is lower, then the cell is invisible.
 If $z$ is higher, then the cell is visible and $t_"cur"$ is updated with a new tangent using the current elevation.
+In other words, the tangent can only be raised along the ray, and a cell is visible if and only if it rises above all the cells between it and $v$.
+@fig:viewshed\c shows the successive tangents obtained along one ray, and @fig:viewshed_tangent_steps details the algorithm step by step.
+
+#place(float: true, auto,
+  wideblock[
+    #figure(
+      image("./figs/viewshed_tangent_steps.pdf", width: 100%),
+      caption: [The tangent algorithm along one ray, step by step. Walking away from $v$, each cell is compared with the current tangent $t_"cur"$ (green), which starts pointing downwards *(a)*: a cell that rises above $t_"cur"$ is visible (white) and $t_"cur"$ is raised to pass through it (the previous tangent is dashed); a cell below $t_"cur"$ is invisible (grey) and $t_"cur"$ is kept. Observe in *(f)* that cells far from $v$ can be visible even if several closer cells are not.],
+      placement: auto,
+    ) <fig:viewshed_tangent_steps>
+  ]
+)
 
 Viewsheds with several viewpoints $v_i$ are also very useful, think for instance of obtaining the viewshed along a road.
 This can be computed by sampling the road at every #qty("50", "m") and computing the viewsheds from each of the points. 
@@ -228,6 +248,7 @@ Observe that this is exactly the tangent algorithm described above, except that 
 The sky visible from $v$ is the portion of the hemisphere lying above the horizon.
 Contrary to the fisheye method, no projection (and no tessellation of the sky) is needed: because a terrain is a 2.5D surface, a direction of the sky is visible from $v$ if and only if its elevation angle is larger than the horizon elevation angle $gamma_i$ of its azimuth.
 The contribution of each sector can therefore be computed analytically, and only $n$ angles need to be stored.
+Observe that the 2 methods are closely related: in a fisheye image, the horizon elevation angle $gamma_i$ of a direction is how far the obstacles reach from the border of the image (the horizon, #qty("0", "deg")) towards its centre (the zenith, #qty("90", "deg")), and the $n$ angles computed from a terrain could thus be drawn as a fisheye image with $n$ sectors.
 
 #place(float: true, auto,
   wideblock[
@@ -242,8 +263,14 @@ The contribution of each sector can therefore be computed analytically, and only
   ]
 )
 
+#figure(
+  image("./figs/svf_cones.pdf", width: 100%),
+  placement: auto,
+  caption: [The horizon cone for $gamma$ = #qty("15", "deg"), #qty("30", "deg"), and #qty("60", "deg"): the grey band of the hemisphere, below the cone, is the hidden sky. Above each: the hidden share of the hemisphere ($sin gamma$) and of the diffuse radiation on a horizontal surface ($sin^2 gamma$, see @fig:svf_sin_sin2).],
+) <fig:svf_cones>
+
 Let us first consider the case where the horizon has the same elevation angle $gamma$ in every direction.
-The visible sky is then the part of the hemisphere above a cone with apex $v$, and its solid angle is $2 pi (1 - sin gamma)$ (the solid angle of the complete hemisphere is $2 pi$).
+The visible sky is then the part of the hemisphere above a cone with apex $v$ (see @fig:svf_cones), and its solid angle is $2 pi (1 - sin gamma)$ (the solid angle of the complete hemisphere is $2 pi$).
 #note[solid angle]
 // TODO: solid angle in Appendix add info about solid angle
 //  https://www.mathwords.com/s/solid_angle.htm
@@ -255,6 +282,22 @@ The values range from 1 (the entire hemisphere is visible; this is the case on e
 In practice, the two parameters to set are the number of directions $n$ (8 or 16 is common) and the search radius $R$, which should be chosen according to the scale of the features of interest.
 Observe that both parameters influence the result: with too few directions, narrow obstacles lying between 2 rays are missed, and with a search radius that is too small, the distant terrain is ignored; in both cases the terrain looks less obstructed than it is, and the computed SVF is thus an overestimation of the true value.
 
+Observe also that this definition is purely geometric: it measures which portion of the hemisphere is visible, and every part of the sky counts equally.
+However, the SVF is often used as a proxy for the diffuse radiation received by a horizontal surface (eg in urban climatology), and for this purpose the parts of the sky do not count equally.
+Light coming from close to the horizon reaches a horizontal surface at a grazing angle and is spread over a large area (like the beam of a torch held at a low angle), while light from the zenith reaches it head-on.
+If each part of the sky is weighted accordingly (by the cosine of the angle between the incoming light and the vertical), the visible portion of the sky in a direction with horizon angle $gamma$ becomes $(1 - sin^2 gamma)$, and:
+
+$ "SVF"_"rad" = 1 - frac(1, n) sum_(i=1)^n sin^2 gamma_i $
+
+For instance, a horizon at #qty("30", "deg") hides 50% of the hemisphere, but only 25% of the diffuse radiation reaching a horizontal surface (see @fig:svf_cones and @fig:svf_sin_sin2): the bands of sky close to the horizon form a large part of the hemisphere, but they bring little radiation to a horizontal surface.
+It is therefore important to verify which definition a given software implements.
+
+#figure(
+  image("./figs/svf_sin_sin2.pdf", width: 100%),
+  caption: [The sky hemisphere divided into bands of #qty("10", "deg") of elevation. *(a)* The share of the hemisphere of each band, used for the (geometric) SVF; *(b)* the share of the diffuse radiation received by a horizontal surface from each band, used for $"SVF"_"rad"$. The hatched bands are hidden by a horizon at #qty("30", "deg").],
+  placement: auto,
+) <fig:svf_sin_sin2>
+
 #box-practice("Sky-view factor computation in practice")[
   The QGIS plugin UMEP (Urban Multi-scale Environmental Predictor: #link("https://umep-docs.readthedocs.io")) provides tools for calculating the sky-view factor from gridded DSMs.
 
@@ -265,7 +308,7 @@ Observe that both parameters influence the result: with too few directions, narr
 // UMEP does it for buildings and separately for trees also (assuming a transmissivity of light through the vegetation, usually based on the tree species).
 // https://umep-docs.readthedocs.io/en/latest/pre-processor/Urban%20Geometry%20Sky%20View%20Factor%20Calculator.html
 // 
-// add that the discretisation of the horizon angles leads to a loss of detail in complex environments, and that it's a lower-bound on the SVF since we can miss details (which would lower the SVF value)
+// add that the discretisation of the horizon angles leads to a loss of detail in complex environments, and that it's an upper bound on the SVF (an overestimation) since we can miss obstacles (which would lower the SVF value)
 
 === Using point clouds
 
