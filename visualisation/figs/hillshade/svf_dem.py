@@ -104,7 +104,7 @@ def main() -> None:
     svf_grey = linear_stretch(value)
     save_grey(svf_grey, HERE / "dem_01_svf.jpg")
 
-    shade = hillshade(dem, cellsize, SUN_AZIMUTH, SUN_ALTITUDE)
+    shade = hillshade(dem, cellsize, cellsize, SUN_AZIMUTH, SUN_ALTITUDE)
     combined = OVERLAY_OPACITY * svf_grey + (1 - OVERLAY_OPACITY) * shade
     save_grey(combined, HERE / "dem_01_svf_hillshade.jpg")
 
