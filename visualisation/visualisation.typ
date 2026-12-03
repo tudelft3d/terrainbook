@@ -72,7 +72,7 @@ The slope lines/hachures were later refined into _shadow hachures_ that imitate 
 
 It should be mentioned that hachures are no longer used because they require an enormous engraving workload, especially for steep terrain where they darken the map (see @fig:leonardo_tuscany), and because absolute elevation is not encoded.
 Hillshading and contours have replaced these techniques; see below.
-// Tanaka's illuminated contours, presented below, can be seen as the modern, computational reincarnation of shadow hachures.
+Tanaka's illuminated contours, presented in @sec:tanaka, can be seen as the modern, computational reincarnation of shadow hachures: both use the tone of lines to show how the terrain is lit, but hachures are drawn along the direction of steepest slope, while contour lines are perpendicular to it.
 
 
 == Contour lines  <sec:vis-contours>
@@ -86,9 +86,10 @@ The spacing between contours, called the _contour interval_#index[contour interv
 This parameter controls the density of the contour network and determines how much detail is visible in the map. 
 Observe that this parameter is crucial for balancing detail against legibility and that scale affects it directly.
 If we draw contour lines with a width of #qty("0.5", "mm"), then this width will be used at all scales. At very small scales (eg #num("1"):#num("100000")) the contour interval must be chosen such that the line spacing remains legible at the given scale.
+Recall that the scale is the ratio between a distance on the map and the same distance on the ground: a _small_ scale (eg #num("1"):#num("100000")) shows a large area with little detail, while a _large_ scale (eg #num("1"):#num("10000")) shows a small area with much detail.
 One usually chooses a contour interval that is a multiple of 10, 20, or 50 metres, depending on the terrain and the map's scale, and based on the terrain's general relief: very steep slopes (eg alpine regions with gradients up to potentially #qty("45", "deg")) will require larger intervals to maintain legibility.
 
-// Scale is crucial: it determines the physical size of the map relative to the terrain extent, and it directly influences the choice of contour interval. A small scale (large map) can accommodate fine contour intervals without clutter, whereas a large scale (small map) requires coarser intervals to maintain readability.
+// Scale is crucial: it determines the physical size of the map relative to the terrain extent, and it directly influences the choice of contour interval. A large scale (small area, much detail) can accommodate fine contour intervals without clutter, whereas a small scale (large area, little detail) requires coarser intervals to maintain readability.
 // - scale is very important to select the contour interval and stuff in Imhof book
 #place(float: true, auto,
   wideblock[
@@ -186,7 +187,7 @@ The value computed for each cell requires as input the gradient and the aspect o
 The formula to compute the hillshade of a given cell $c_"ij"$ differs from software to software, and we present here one (it is used in QGIS and ArcGIS for example, among others).
 It assumes that the output hillshade value is an integer in the range $[0, 255]$ (8-bit pixel), and that the direction (azimuth) and the height (given as an angle) of the illumination source are known.
 Notice that the position of the sun is relative to the cell, its position thus changes for different cells of a terrain.
-As above and in @fig:hillshade-params, for a cell $c_"ij"$, its gradient is $alpha_"ij"$, its aspect is $theta_"ij"$, the azimuth of the sun is $psi$ (angle clockwise from the north, like the aspect), and the height of the sun is $gamma$ ($0$ rad is the horizon, $pi/2$ rad is the zenith).
+As above and in @fig:hillshade-params, for a cell $c_"ij"$, its gradient is $alpha_"ij"$ (how steep the cell is), its aspect is $theta_"ij"$ (the direction in which the slope faces, see @sec:slope), the azimuth of the sun is $psi$ (the direction from which the light comes, as an angle clockwise from the north, like the aspect), and the height of the sun is $gamma$ ($0$ rad is the horizon, $pi/2$ rad is the zenith).
 #figure(
   image("figs/hillshade-params.svg", width: 100%),
   caption: [The 4 parameters necessary to calculate the hillshade at a location (black point on the terrain).],
@@ -198,16 +199,23 @@ $ "hillshade"_(i j) = 255 dot.op &[(cos(pi/2 - gamma) cos(alpha_(i j))) + \
 
 Notice that: (1) all angles need to be in radians; (2) if $"hillshade"_"i j" < 0$ then $"hillshade"_"ij" = 0$.
 
+In words: a cell is white (255) when its slope faces the sun directly, and it gets darker as the light reaches it at a lower angle.
+A flat cell always gets $255 sin gamma$, a slope facing the sun gets more, and a slope facing away from it gets less.#note[With the sun at #qty("315", "deg") and #qty("45", "deg"): a flat cell gets 180, a #qty("30", "deg") slope facing North-West gets 246, and the same slope facing South-East gets 66.]
+Observe also that each cell is shaded on its own: the hillshade does not compute the shadows cast by other parts of the terrain (this is a visibility problem, see @chap:visibility).
+
 === Multi-directional hillshading
 
 When using @eq:hillshade for hillshading, only one source of light is used to illuminate the terrain, and this can obscure features in the terrain and create a "flat" appearance.
 
-Multi-directional hillshading combines multiple light sources at different angles to illuminate the terrain, and then combines the resulting images to produce a final output.
+Multi-directional hillshading instead illuminates the terrain from several directions, and combines the resulting hillshades into one image.
+The standard, proposed by Robert Mark in 1992, uses 4 sources of light: their azimuths are #qty("225", "deg"), #qty("270", "deg"), #qty("315", "deg"), and #qty("360", "deg") (ie the light comes from the South-West, the West, the North-West, and the North) #note[GDAL (and QGIS) uses the same 4 angles], and the height of the sun ($gamma$) is constant at #qty("30", "deg").
 
 The resulting image will have a more dynamic and three-dimensional appearance, with shadows and highlights that are more accurately represented; @fig:multi_hillshade shows an example.
 
-Robert Mark's 1992 paper proposes a standard: 4 sources are used (azimuths at #qty("225", "deg"), #qty("270", "deg"), #qty("315", "deg"), and #qty("360", "deg")) #note[GDAL (and QGIS) uses the same 4 angles] with the height of the sun ($gamma$) constant at #qty("30", "deg").
-The weights to apply to each of the 4 hillshades are per pixel, and are linked to the aspect of the pixel.  
+The 4 hillshades are not simply averaged: the weight of each of them is computed per cell, from the aspect $theta$ of the cell.
+The weight of the hillshade with azimuth $psi_k$ is $sin^2(theta - psi_k)$: a source of light counts the most when it comes from the side of the slope ($psi_k$ perpendicular to $theta$), and not at all when it comes from straight in front of or behind the slope.
+The final value of a cell is the weighted average of its 4 hillshade values.
+Observe that in GDAL, multi-directional hillshading is an option (`-multidirectional`), the default being a single source of light.
 
 #place(float: true, auto,
   wideblock[
@@ -242,6 +250,7 @@ It assigns a colour to elevation bands along a ramp (either continuous or discre
 / Imhof's Swiss tints: developed to sit under shading and to exploit the "near = bright, far = hazy" aerial-perspective cue, which viridis ignores entirely. Forest green $->$ meadow $->$ sand $->$ rock brown $->$ snow. It is a classic scheme for topographic maps.
 
 As a rule of thumb: viridis is probably best for analysis (if one is measuring elevations) and Imhof-style for presenting maps.
+The Imhof tints used in this chapter are available as a QGIS style file in the repository of this book, and can be imported in QGIS with the Style Manager.#note[#link("https://github.com/tudelft3d/terrainbook/blob/main/visualisation/figs/hillshade/imhof_tints.xml")]
 
 ==== Combination with hillshading
 If used alone, hypsometric tints are flat within each band, and therefore one does not perceive form inside one step of the band (this is clearly visible in @fig:tasmania_dem_01).
@@ -284,6 +293,7 @@ In between these two extremes, the lines appear in intermediate shades of grey; 
 
 Observe that when extracting contour lines from a terrain (see @sec:iso), one needs to correctly determine the orientation of the line to avoid "inverting the relief" (notice that this is determined by the aspect of the slope, see @sec:slope).
 One way to do this is to always orient a segment of a contour line such that higher ground is always on the left of a line (or right, it just depends on the convention).
+Whether higher ground is on the left of a segment can be tested with the Orient predicate (see @sec:predicates).
 
 The horizontal areas between contour lines (which are considered flat) are filled with a uniform tone/colour, and the colour can be chosen by using a discrete colour map for each value of the contour interval.
 
@@ -315,6 +325,15 @@ A location on a ridge or on a plateau sees most of the sky and is rendered brigh
 
 @fig:svf-hillshade shows the technique for the terrain from @fig:tasmania_dem_01.
 The main drawback of the technique is that the result tells us less about the shape of the slope.
+Conversely, the SVF shows something that the hillshade cannot: how enclosed a location is.
+As shown in @fig:hillshade_vs_svf, 2 flat locations get (almost) the same hillshade value, whatever their elevation and their surroundings, while their SVF can be very different.
+In short, the hillshade shows how steep a slope is and which way it faces, and the SVF how open a location is.
+
+#figure(
+  image("figs/hillshade/hillshade_vs_svf.pdf", width: 100%),
+  caption: [2 flat locations of the terrain from @fig:tasmania_dem_01: A, in an open area, and B, at the bottom of a valley. *(a)* Their hillshade values are almost identical (a perfectly flat cell gets 180 with the sun at #qty("45", "deg")); *(b)* their SVF values are very different.],
+  placement: none,
+) <fig:hillshade_vs_svf>
 The two techniques are therefore complementary, and it is recommended to combine them, eg by drawing the SVF as a semi-transparent layer over the hillshade; this enhances the legibility of the relief and is especially suitable for cartographic purposes.
 
 
