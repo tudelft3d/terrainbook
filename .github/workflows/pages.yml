@@ -1,0 +1,67 @@
+# Builds the website (docs/, with Jekyll) together with the HTML version of
+# the book (docs/book/, with Typst, see build-html.sh) and deploys it to
+# GitHub Pages: https://tudelft3d.github.io/terrainbook/
+#
+# Requires Settings > Pages > Build and deployment > Source: "GitHub Actions"
+# (instead of "Deploy from a branch").
+#
+# Only pushes to (or manual runs on) main deploy; pull requests and other
+# branches only build the website (and upload it as an artifact that can
+# be downloaded from the run).
+
+name: Website
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: typst-community/setup-typst@v5
+        with:
+          #-- HTML and bundle export are experimental: keep the version
+          #-- pinned, and bump it deliberately (and check the result)
+          typst-version: 0.15.1
+
+      - name: Build the HTML version of the book
+        run: ./build-html.sh
+
+      - name: Configure Pages
+        if: github.ref == 'refs/heads/main'
+        uses: actions/configure-pages@v6
+
+      - name: Build the website with Jekyll
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./docs
+          destination: ./_site
+
+      - name: Upload the website
+        uses: actions/upload-pages-artifact@v5
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    #-- never cancel a deployment in progress
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

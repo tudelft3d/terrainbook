@@ -27,13 +27,21 @@
 #let math-font = ("IBM Plex Math",) //-- math
 #let mono-font = ("IBM Plex Mono",) //-- code, links, version
 
+//-- HTML export (website version, see `terrainbook-html.typ`), enabled with
+//-- `--input html=true`. It is a `sys.inputs` flag and not `target()` because
+//-- some helpers must decide outside of `context`: a label attached to a
+//-- `notefigure(..)` call must land on a plain figure to be referenceable.
+#let html-export = sys.inputs.at("html", default: "false") == "true"
+
 //-- natbib
 #let citet = cite.with(form: "prose")
 #let citep = cite
 
 //-- for wideblocks (to detect captions of wide figures)
 #let in-wideblock = state("in-wideblock", false)
-#let wideblock(side: auto, body) = {
+#let wideblock(side: auto, body) = if html-export {
+  html.div(class: "wideblock", body)
+} else {
   in-wideblock.update(true)
   marginalia.wideblock(side: side, body)
   in-wideblock.update(false)
@@ -101,11 +109,28 @@
   line-gap: 0.6em,
 )
 #let pseudocode-list = pseudocode-list.with(..my-lovelace-defaults)
+//-- in HTML: rendered as an SVG image (its layout is a grid that HTML cannot do)
+#let pseudocode-list = if html-export {
+  (..args) => html.frame(block(width: 12cm, {
+    set text(font: serif-font, size: 10pt)
+    show math.equation: set text(font: math-font)
+    pseudocode-list(..args)
+  }))
+} else { pseudocode-list }
 
-//-- margin notes
-#let note = note.with(counter: none, text-style: (size: 8pt, style: "normal", weight: "regular"))
+//-- margin notes (in HTML: a sidenote span, and a plain figure)
+#let note = if html-export {
+  (..args) => html.span(class: "marginnote", args.pos().first())
+} else {
+  note.with(counter: none, text-style: (size: 8pt, style: "normal", weight: "regular"))
+}
 
-#let notefigure = notefigure.with(
+#let notefigure = if html-export {
+  (content, ..args) => figure(
+    html.div(class: "notefigure", content),
+    ..args.named().pairs().filter(((k, _)) => k in ("caption", "kind", "supplement", "numbering")).to-dict(),
+  )
+} else { notefigure.with(
   // dy: 20pt,
   show-caption: (number, caption) => {
     text(size: 8pt, style: "normal", weight: "regular")[
@@ -114,7 +139,7 @@
       #caption.body
     ]
   },
-)
+) }
 
 //-- minitoc for each chapter (with optional YouTube link)
 #let minitoc(toc, youtube: none) = note(dy:17pt)[
@@ -251,6 +276,24 @@
   )
 ]
 
+//-- HTML versions of the minitoc and of the boxes: plain elements, styled by
+//-- the CSS of the website (docs/assets/css/book.css)
+#let minitoc = if html-export {
+  (toc, youtube: none) => html.aside(class: "minitoc", {
+    toc
+    if youtube != none {
+      html.p(class: "youtube", link(youtube)[Video: #youtube.replace("https://", "")])
+    }
+  })
+} else { minitoc }
+#let html-box(class, title, body) = html.div(class: "box " + class, {
+  html.div(class: "box-title", title)
+  body
+})
+#let box-practice = if html-export { html-box.with("box-practice") } else { box-practice }
+#let box-toread = if html-export { html-box.with("box-toread") } else { box-toread }
+#let box-info = if html-export { html-box.with("box-info") } else { box-info }
+
 //-- vertical space around lists: applied to top-level lists only
 //-- (a plain `show list: v(1.5em) + it + v(1.5em)` would also space out nested lists)
 #let list-depth = state("list-depth", 0)
@@ -281,6 +324,27 @@
   baseline: depth,
   line(stroke: stroke, length: height, angle: 90deg),
 )
+
+//-- references to equations render as "Equation 9.1" (the number displayed on
+//-- the equation itself keeps its parentheses); the chapter prefix is the
+//-- numbering of the nearest chapter heading, so it is "D.1" in the appendices
+//-- and stays correct in cross-chapter references
+#let equation-ref(it) = {
+  let el = it.element
+  if el != none and el.func() == math.equation {
+    context {
+      let loc = el.location()
+      let eq = counter(math.equation).at(loc).first()
+      let chap = counter(heading).at(loc).first()
+      let heads = query(heading.where(level: 1).before(loc))
+      let style = if heads.len() > 0 { heads.last().numbering } else { none }
+      let pat = if type(style) == str { style.split(".").first() } else { "1" }
+      link(it.target, [Equation~#numbering(pat, chap).#eq])
+    }
+  } else {
+    it
+  }
+}
 
 #let tbtemplate(
   title: "Computational modelling of terrains",
@@ -367,27 +431,8 @@
   
   //-- math
   show math.equation: set text(font: math-font)
-  //-- references to equations render as "Equation 9.1" (the number displayed on
-  //-- the equation itself keeps its parentheses); the chapter prefix is the
-  //-- numbering of the nearest chapter heading, so it is "D.1" in the appendices
-  //-- and stays correct in cross-chapter references
-  show ref: it => {
-    let el = it.element
-    if el != none and el.func() == math.equation {
-      context {
-        let loc = el.location()
-        let eq = counter(math.equation).at(loc).first()
-        let chap = counter(heading).at(loc).first()
-        let heads = query(heading.where(level: 1).before(loc))
-        let style = if heads.len() > 0 { heads.last().numbering } else { none }
-        let pat = if type(style) == str { style.split(".").first() } else { "1" }
-        link(it.target, [Equation~#numbering(pat, chap).#eq])
-      }
-    } else {
-      it
-    }
-  }
-  
+  show ref: equation-ref
+
   //-- raw font
   show raw: set text(font: mono-font)
   show raw.where(block: false): set text(size: 1em / 0.8)

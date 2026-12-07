@@ -23,18 +23,18 @@ Written by [Hugo Ledoux](https://3d.bk.tudelft.nl/hledoux), [Ken Arroyo Ohori](h
 
 - - -
 
-  1. What is a terrain?
-  1. Acquisition of elevation measurements
-  1. Global digital elevation models
-  1. Delaunay triangulations & Voronoi diagrams
-  1. Spatial interpolation: deterministic methods
-  1. Spatial interpolation: kriging
-  1. Conversions between terrain representations
-  1. Topographic properties and features
-  1. Cartographic relief representation
-  1. Visibility queries on terrains
-  1. Runoff modelling
-  1. Processing point clouds
-  1. Handling and processing massive terrains
-  1. Spatial extent of a set of points
-  1. Processing bathymetric data to produce hydrographic charts
+  1. [What is a terrain?]({{ site.baseurl }}/book/whatisterrain.html)
+  1. [Acquisition of elevation measurements]({{ site.baseurl }}/book/acquisition.html)
+  1. [Global digital elevation models]({{ site.baseurl }}/book/gdem.html)
+  1. [Delaunay triangulations & Voronoi diagrams]({{ site.baseurl }}/book/dtvd.html)
+  1. [Spatial interpolation: deterministic methods]({{ site.baseurl }}/book/interpol.html)
+  1. [Spatial interpolation: kriging]({{ site.baseurl }}/book/kriging.html)
+  1. [Conversions between terrain representations]({{ site.baseurl }}/book/conversion.html)
+  1. [Topographic properties and features]({{ site.baseurl }}/book/topofeatures.html)
+  1. [Cartographic relief representation]({{ site.baseurl }}/book/visualisation.html)
+  1. [Visibility queries on terrains]({{ site.baseurl }}/book/visibility.html)
+  1. [Runoff modelling]({{ site.baseurl }}/book/runoff.html)
+  1. [Processing point clouds]({{ site.baseurl }}/book/pcprocessing.html)
+  1. [Handling and processing massive terrains]({{ site.baseurl }}/book/massive.html)
+  1. [Spatial extent of a set of points]({{ site.baseurl }}/book/spatialextent.html)
+  1. [Processing bathymetric data to produce hydrographic charts]({{ site.baseurl }}/book/bathymetry.html)

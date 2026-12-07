@@ -250,6 +250,7 @@ terrainbook.sublime*
 docs/.jekyll-cache/*
 _site/*
 docs/_site/*
+docs/book/
 *autosave.ipe
 main.pdf
 visualisation/help/Imhof65.pdf
