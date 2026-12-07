@@ -181,7 +181,7 @@ Properties moving arm:
   figure(image("figs/chishape.pdf", width: 100%, page: 2), caption: []),
   figure(image("figs/chishape.pdf", width: 100%, page: 3), caption: []),
   columns: (1fr, 1fr, 1fr),
-  caption: [$chi$-shape examples. *(a)* $S$, its DT, and its envelope (cons($S$)). *(b)* After some edges have been removed. *(c)* The final result for a given threshold. Observe that neither of the red edges can be removed because a self-intersection would be created],
+  caption: [$chi$-shape examples. *(a)* $S$, its DT, and its envelope (conv($S$)). *(b)* After some edges have been removed. *(c)* The final result for a given threshold. Observe that neither of the red edges can be removed because a self-intersection would be created],
   label: <fig:chishape>,
 )
 
