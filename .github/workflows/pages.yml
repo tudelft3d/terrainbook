@@ -19,12 +19,14 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    #-- runs the code of pull requests too: no write permissions
+    permissions:
+      contents: read
+      pages: read #-- configure-pages and Jekyll read the Pages settings
     steps:
       - uses: actions/checkout@v7
 
@@ -54,6 +56,9 @@ jobs:
     if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write #-- to deploy to Pages
+      id-token: write #-- to verify where the deployment comes from
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

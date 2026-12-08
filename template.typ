@@ -111,11 +111,12 @@
 #let pseudocode-list = pseudocode-list.with(..my-lovelace-defaults)
 //-- in HTML: rendered as an SVG image (its layout is a grid that HTML cannot do)
 #let pseudocode-list = if html-export {
-  (..args) => html.frame(block(width: 12cm, {
+  //-- laid out as in the PDF, as an SVG image (labelled for screen readers)
+  (..args) => html.elem("div", attrs: (role: "img", "aria-label": "Pseudo-code of the algorithm"), html.frame(block(width: 12cm, {
     set text(font: serif-font, size: 10pt)
     show math.equation: set text(font: math-font)
     pseudocode-list(..args)
-  }))
+  })))
 } else { pseudocode-list }
 
 //-- margin notes (in HTML: a sidenote span, and a plain figure)
@@ -279,12 +280,9 @@
 //-- HTML versions of the minitoc and of the boxes: plain elements, styled by
 //-- the CSS of the website (docs/assets/css/book.css)
 #let minitoc = if html-export {
-  (toc, youtube: none) => html.aside(class: "minitoc", {
-    toc
-    if youtube != none {
-      html.p(class: "youtube", link(youtube)[Video: #youtube.replace("https://", "")])
-    }
-  })
+  //-- the HTML pages show the ToC of the chapter in their left column (see
+  //-- `chapter-toc` in terrainbook-html.typ), with the link to the video
+  (toc, youtube: none) => [#metadata(youtube)<chapter-video>]
 } else { minitoc }
 #let html-box(class, title, body) = html.div(class: "box " + class, {
   html.div(class: "box-title", title)

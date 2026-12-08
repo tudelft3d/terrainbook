@@ -23,6 +23,8 @@ Written by [Hugo Ledoux](https://3d.bk.tudelft.nl/hledoux), [Ken Arroyo Ohori](h
 
 - - -
 
+[Preface]({{ site.baseurl }}/book/preface.html)
+
   1. [What is a terrain?]({{ site.baseurl }}/book/whatisterrain.html)
   1. [Acquisition of elevation measurements]({{ site.baseurl }}/book/acquisition.html)
   1. [Global digital elevation models]({{ site.baseurl }}/book/gdem.html)
@@ -38,3 +40,12 @@ Written by [Hugo Ledoux](https://3d.bk.tudelft.nl/hledoux), [Ken Arroyo Ohori](h
   1. [Handling and processing massive terrains]({{ site.baseurl }}/book/massive.html)
   1. [Spatial extent of a set of points]({{ site.baseurl }}/book/spatialextent.html)
   1. [Processing bathymetric data to produce hydrographic charts]({{ site.baseurl }}/book/bathymetry.html)
+
+Appendices
+
+  - A. [Point cloud file formats]({{ site.baseurl }}/book/pcformats.html)
+  - B. [Extra information about the AHN datasets]({{ site.baseurl }}/book/ahn.html)
+  - C. [Estimating the normals in a point cloud]({{ site.baseurl }}/book/normalplane.html)
+  - D. [Some useful equations]({{ site.baseurl }}/book/equations.html)
+
+[Bibliography]({{ site.baseurl }}/book/references.html)
