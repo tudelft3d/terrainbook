@@ -316,7 +316,7 @@ They also published a paper comparing the vertical accuracy and derived paramete
 
 Arguably the best place to download DEMs (gDEMS, local ones, lidar datasets, etc.) is OpenTopography (#link("https://opentopography.org")).
 Otherwise each gDEM has its own download portal, with its own registration systems and its specific ways of searching and downloading the data.
-In case of the most recent gDEMS, such as CopernicusDEM, the data must be downloaded as `.tar` (archives) for #qty(1, "deg") #sym.crossmark #qty(1, "deg") tiles via FTP, in folders for each continent and then country.
+In case of the most recent gDEMS, such as CopernicusDEM, the data must be downloaded as `.tar` (archives) for #qty(1, "deg") #sym.times #qty(1, "deg") tiles via FTP, in folders for each continent and then country.
 Data is duplicated for the border areas, totalling #qty("2", "TB").
 
 To learn more about the DGED format, read #link("https://dgiwg.org/documents/dgiwg-standards").

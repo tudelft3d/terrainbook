@@ -30,7 +30,7 @@ When referring to visibility problems in terrains, we address the following thre
 ) <fig:overview_viewshed>
 
 #notefigure(
-  image("figs/flatiron_fishview_ideal.jpg", width: 100%), 
+  image("figs/Flatiron_fishView_ideal.jpg", width: 100%), 
   caption: [A fisheye view looking straight up: every direction of the sky visible from the camera position appears in the image, which is essentially what a sky-view factor measures. Adapted from a photo by Autopilot, remapped by Peter Wieden (CC BY-SA 3.0), via Wikimedia Commons.], 
   dy: 200pt,
 ) <fig:overview_svf>
@@ -207,8 +207,8 @@ This method is common in urban climatology and in forestry, but it captures the 
 #place(float: true, auto,
   wideblock[
     #subfigure(
-      figure(image("figs/flatiron_fishview_ideal.jpg", width: 80%), caption: []),
-      figure(image("figs/flatiron_fishview_svf.svg", width: 80%), caption: []),
+      figure(image("figs/Flatiron_fishView_ideal.jpg", width: 80%), caption: []),
+      figure(image("figs/Flatiron_fishView_SVF.svg", width: 80%), caption: []),
       figure(image("figs/flatiron_fishview_subdivision.svg", width: 80%), caption: []),
       columns: (1fr, 1fr, 1fr),
       caption: [*(a)* Fisheye image showing the entire sky hemisphere (same image as @fig:overview_svf); *(b)* the pixels are classified as sky or as obstruction, and the SVF is computed from the sky pixels; in this case the SVF value is about 0.6, ie 60% of the sky hemisphere is unobstructed; *(c)* the image is divided into concentric rings and sectors; the cells towards the border (close to the horizon) are larger and represent a larger solid angle, and each sky cell is weighted by the solid angle that it represents.

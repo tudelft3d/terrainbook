@@ -40,6 +40,17 @@ typst compile --font-path fonts main.typ
 ```
 
 
+### HTML version
+
+The website has an HTML version of the book (one page per chapter, in `docs/book/`), built with Typst's experimental HTML and bundle export (Typst >= 0.15):
+
+```
+./build-html.sh
+```
+
+`docs/book/` is not in git: the GitHub Actions workflow `.github/workflows/pages.yml` builds it, together with the Jekyll website in `docs/`, and deploys both to GitHub Pages on every push to `main`.
+
+
 ## Errors? Feedback?
 
 Please report errors, typos, and suggestions for improvements [as issues](https://github.com/tudelft3d/terrainbook/issues).
