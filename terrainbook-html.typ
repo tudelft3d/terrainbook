@@ -177,6 +177,15 @@
   if next != none { html.p(class: "next")[#nav-link(next) →] }
 })
 
+//-- a monochrome youtube icon (no logo colours), for the video links of the
+//-- sidebar: the icon is the whole link, with `Video:` dropped
+#let video-icon = html.elem("svg", attrs: (viewBox: "0 0 24 24", width: "1.2em", height: "0.9em", "aria-hidden": "true"), {
+  html.elem("path", attrs: (
+    d: "M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.5 15.5v-7l6.5 3.5z",
+    fill: "currentColor", "fill-rule": "evenodd",
+  ))
+})
+
 //-- the ToC of the chapter with label `lbl` (its sections), and the link to its
 //-- video (see `minitoc` in template.typ), for the left column. `until` is the
 //-- label of the next chapter (none for the last one).
@@ -200,7 +209,10 @@
   }
   for m in query(in-chapter(selector(<chapter-video>))) {
     if m.value != none {
-      html.p(class: "video", link(m.value)[Video: #m.value.replace("https://", "")])
+      html.p(class: "video", html.elem("a", attrs: (href: m.value), {
+        video-icon
+        m.value.replace("https://", "")
+      }))
     }
   }
 }
@@ -292,6 +304,20 @@
     .trim("-")
 )
 #let heading-id(it) = if it.has("label") { str(it.label).replace(":", "-") } else { heading-slug(it) }
+//-- a small link icon, for the anchors of the headings (a plain SVG so that it
+//-- takes the colour of the links: an emoji would ignore it)
+#let anchor-icon = html.elem("svg", attrs: (viewBox: "0 0 24 24", width: "0.9em", height: "0.9em", "aria-hidden": "true"), {  html.elem("path", attrs: (
+    d: "M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71",
+    fill: "none", stroke: "currentColor", "stroke-width": "2",
+    "stroke-linecap": "round", "stroke-linejoin": "round",
+  ))
+  html.elem("path", attrs: (
+    d: "M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71",
+    fill: "none", stroke: "currentColor", "stroke-width": "2",
+    "stroke-linecap": "round", "stroke-linejoin": "round",
+  ))
+})
+
 #show heading: in-html(it => context {
   let base = heading-id(it)
   let id = base
@@ -305,7 +331,7 @@
   if same > 0 { id = base + "-" + str(same + 1) }
   html.div(id: id, class: "anchored", {
     it
-    html.elem("a", attrs: (href: "#" + id, class: "hanchor", title: "Link to this section"), [🔗])
+    html.elem("a", attrs: (href: "#" + id, class: "hanchor", title: "Link to this section"), anchor-icon)
   })
 })
 #show figure: in-html(anchored)

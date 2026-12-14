@@ -99,14 +99,14 @@ body.book main h5 { font-size: 1rem; margin: 1.5rem 0 0.5rem; }
 .anchored:has(> h4) { margin: 2rem 0 0.75rem; }
 .anchored:has(> h5) { margin: 1.5rem 0 0.5rem; }
 .anchored .hanchor {
-  opacity: 0;
+  opacity: 0.3; /* low-key: the icon takes the green of the links of the site */
   font-size: 0.85em;
   text-decoration: none;
   transition: opacity 0.15s;
 }
 .anchored:hover .hanchor,
-.anchored .hanchor:focus-visible { opacity: 0.6; }
-.anchored .hanchor.copied { opacity: 1; color: #1a7f37; }
+.anchored .hanchor:focus-visible { opacity: 1; }
+.anchored .hanchor.copied { opacity: 1; }
 body.book main p { text-align: left; margin: 0 0 1rem; }
 body.book strong { color: inherit; }
 body.book code, body.book pre, body.book kbd { font-family: "IBM Plex Mono", monospace; }
@@ -122,6 +122,9 @@ body.book math { font-family: "IBM Plex Math", math; }
 .toc li { padding-left: 2.6em; text-indent: -2.6em; }
 .toc .num { display: inline-block; width: 2.6em; text-indent: 0; color: #727272; }
 .video { margin-top: 1rem; }
+/* the video link is the icon + the url (no "Video:" prefix, see terrainbook-html.typ) */
+.video a { padding: 0.2rem 0.2rem 0.1rem; }
+.video svg { margin-right: 0.4em; vertical-align: -0.06em; }
 
 /* previous/next chapter, at the end of the page */
 .pagenav {

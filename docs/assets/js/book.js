@@ -21,11 +21,11 @@ function anchors() {
       e.preventDefault();
       history.replaceState(null, "", a.getAttribute("href"));
       navigator.clipboard?.writeText(location.href);
-      const text = a.textContent;
+      const icon = a.innerHTML; // the svg of the icon, restored after the tick
       a.textContent = "✓";
       a.classList.add("copied");
       setTimeout(() => {
-        a.textContent = text;
+        a.innerHTML = icon;
         a.classList.remove("copied");
       }, 800);
     });
