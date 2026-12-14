@@ -224,6 +224,8 @@
 
 //-- numbering, as in `main-matter` of the template
 #set heading(numbering: "1.1")
+//-- level-4 headings are not numbered in the HTML version
+#show heading.where(level: 4): set heading(numbering: none)
 #show heading.where(level: 1): set heading(supplement: [Chapter])
 #set figure(numbering: dependent-numbering("1.1"))
 #set math.equation(numbering: dependent-numbering("(1.1)"))
