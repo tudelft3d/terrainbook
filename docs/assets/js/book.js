@@ -8,7 +8,28 @@
 document.addEventListener("DOMContentLoaded", () => {
   marginNotes();
   lightbox();
+  anchors();
 });
+
+function anchors() {
+  // the anchors of the headings (see terrainbook-html.typ and book.css): a
+  // click copies the deep link of the section to the clipboard, and shows it
+  // in the address bar (no jump: the reader is already looking at the heading)
+  for (const a of document.querySelectorAll("main .hanchor")) {
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      history.replaceState(null, "", a.getAttribute("href"));
+      navigator.clipboard?.writeText(location.href);
+      const text = a.textContent;
+      a.textContent = "✓";
+      a.classList.add("copied");
+      setTimeout(() => {
+        a.textContent = text;
+        a.classList.remove("copied");
+      }, 800);
+    });
+  }
+}
 
 function marginNotes() {
   // each note, with a (hidden) mark at its place in the text, and the block

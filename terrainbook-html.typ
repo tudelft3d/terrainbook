@@ -279,7 +279,35 @@
 //-- the ids `loc-N` (labels with ":"), which change with every edit.
 //-- NB: after the rule for the equation numbers, to wrap its result
 #let anchored(it) = if it.has("label") { html.div(id: str(it.label).replace(":", "-"), it) } else { it }
-#show heading: in-html(anchored)
+
+//-- headings: as `anchored`, but every heading also gets a stable id (a slug of
+//-- its title when it has no label) and a clickable anchor, for sharing a deep
+//-- link to the section (the link is revealed when the heading is hovered).
+//-- NB: the heading element is kept as is (not rebuilt), so that its label
+//-- survives: refs and queries (eg `query(<chap:...>)`) keep working
+#let heading-slug(it) = (
+  lower(plain(it.body))
+    .replace(regex("[^a-z0-9]+"), "-")
+    .replace(regex("-{2,}"), "-")
+    .trim("-")
+)
+#let heading-id(it) = if it.has("label") { str(it.label).replace(":", "-") } else { heading-slug(it) }
+#show heading: in-html(it => context {
+  let base = heading-id(it)
+  let id = base
+  //-- unlabelled headings with the same slug get a number (the titles can
+  //-- collide, eg two sections "X of the shape" where X is math, dropped by
+  //-- the slug): count the earlier headings with the same id (NB: `before()`
+  //-- includes the heading itself, hence the location test)
+  let same = query(selector(heading).before(it.location()))
+    .filter(h => heading-id(h) == base and h.location() != it.location())
+    .len()
+  if same > 0 { id = base + "-" + str(same + 1) }
+  html.div(id: id, class: "anchored", {
+    it
+    html.elem("a", attrs: (href: "#" + id, class: "hanchor", title: "Link to this section"), [🔗])
+  })
+})
 #show figure: in-html(anchored)
 #show math.equation.where(block: true): in-html(anchored)
 
