@@ -9,6 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
   marginNotes();
   lightbox();
   anchors();
+  tableExpand();
 });
 
 function anchors() {
@@ -29,6 +30,80 @@ function anchors() {
       }, 800);
     });
   }
+}
+
+function tableExpand() {
+  // tables that are wider than their column (the wide blocks of the PDF stay
+  // in the text column in HTML) get a small button, top right: the table opens
+  // in the lightbox at its natural width, scrollable, with its caption below.
+  // The button is only there when the table really overflows (checked again on
+  // resize, and when the fonts are loaded, as they change the table widths)
+  const figures = [...document.querySelectorAll("main figure")].filter((f) => f.querySelector("table"));
+  if (figures.length === 0) return;
+
+  const dialog = document.createElement("dialog");
+  dialog.className = "lightbox tablebox";
+  dialog.tabIndex = -1;
+  const wrap = document.createElement("div");
+  wrap.className = "tablewrap";
+  const caption = document.createElement("div");
+  caption.className = "caption";
+  caption.id = "tablebox-caption";
+  dialog.setAttribute("aria-labelledby", caption.id);
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "close";
+  close.setAttribute("aria-label", "Close");
+  close.textContent = "×";
+  dialog.append(wrap, caption, close);
+  document.body.append(dialog);
+  // a click outside the table (or on ×) closes; a click in the table does not
+  // (the reader may be selecting its text)
+  dialog.addEventListener("click", () => dialog.close());
+  wrap.addEventListener("click", (e) => e.stopPropagation());
+  close.addEventListener("click", (e) => {
+    e.stopPropagation();
+    dialog.close();
+  });
+
+  const icon =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6m0-6-8 8M9 21H3v-6m0 6 8-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  const setup = (figure) => {
+    const table = figure.querySelector("table");
+    const src = figure.querySelector(":scope > figcaption");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "expand";
+    btn.setAttribute("aria-label", "View the table full size");
+    btn.title = "See the table full size";
+    btn.innerHTML = icon;
+    btn.addEventListener("click", () => {
+      // the clone must not duplicate the ids of the original table
+      const clone = table.cloneNode(true);
+      clone.removeAttribute("id");
+      for (const el of clone.querySelectorAll("[id]")) el.removeAttribute("id");
+      wrap.replaceChildren(clone);
+      caption.replaceChildren();
+      if (src) caption.append(...[...src.childNodes].map((n) => n.cloneNode(true)));
+      dialog.showModal();
+      dialog.focus();
+    });
+    const update = () => {
+      const overflows = table.scrollWidth > figure.clientWidth;
+      if (overflows && !btn.isConnected) {
+        figure.classList.add("expandable");
+        figure.append(btn);
+      } else if (!overflows && btn.isConnected) {
+        btn.remove();
+        figure.classList.remove("expandable");
+      }
+    };
+    update();
+    window.addEventListener("resize", update);
+    document.fonts?.ready?.then(update);
+  };
+  for (const figure of figures) setup(figure);
 }
 
 function marginNotes() {

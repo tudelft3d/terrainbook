@@ -146,8 +146,10 @@ body.book .pagenav .next { margin-left: auto; text-align: right; }
   line-height: 1.45;
   color: #555;
 }
-/* wide blocks (eg large tables) also use the right column, as in the PDF */
-.wideblock { margin: 0 -17.5rem 1.25rem 0; clear: right; }
+/* wide blocks (eg large tables): in the PDF they extend into the margin, here
+   they stay in the text column — figures are enlarged with a click, and wide
+   tables get a button to open them full size (see assets/js/book.js) */
+.wideblock { margin: 0 0 1.25rem 0; clear: right; }
 
 /* figures */
 figure { margin: 0 0 1.5rem; overflow-x: auto; }
@@ -225,6 +227,32 @@ figure svg { max-width: 100%; height: auto !important; }
 figure table { font-size: 0.85rem; }
 figure table td, figure table th { padding: 0.2rem 0.35rem; }
 
+/* a table wider than its column gets a button (top right) that opens it full
+   size in the lightbox: the same table, scrollable, with its caption below
+   (the button only exists when the table really overflows, see book.js) */
+.expandable { position: relative; }
+.expandable .expand {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.3rem;
+  padding: 0.3rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #444;
+  line-height: 0;
+  cursor: zoom-in;
+}
+.expandable .expand:hover, .expandable .expand:focus-visible { color: #000; background: #eee; }
+.expandable .expand svg { width: 0.9rem; height: 0.9rem; }
+
+/* the table in the lightbox: at its natural width (scrollable if even that is
+   too wide), with a slightly larger text than in the column */
+dialog.lightbox.tablebox { cursor: auto; }
+dialog.lightbox .tablewrap { flex: 1 1 0; min-height: 0; overflow: auto; }
+dialog.lightbox.tablebox table { width: max-content; min-width: 100%; margin: 0 auto; font-size: 1rem; }
+dialog.lightbox .close { top: 1vmin; right: 1vmin; transform: none; }
+
 /* equations */
 /* NB: do not set `display` on <math>, it must stay `block math` */
 math[display="block"] { margin: 0.75rem 0; }
@@ -275,7 +303,6 @@ section[role="doc-bibliography"] li { margin-bottom: 0.6rem; }
     padding-left: 0.6rem;
     border-left: 2px solid #e5e5e5;
   }
-  .wideblock { margin-right: 0; }
 }
 
 /* 872px = 2 columns (51.5rem) + the padding of body: below, one column, with
@@ -308,7 +335,6 @@ section[role="doc-bibliography"] li { margin-bottom: 0.6rem; }
     padding-left: 0.6rem;
     border-left: 2px solid #ccc;
   }
-  .wideblock { margin-right: 0; }
   figure { overflow: visible; break-inside: avoid; }
   .equation, .box, table { break-inside: avoid; }
   body.book h2, body.book h3, body.book h4, body.book h5 { break-after: avoid; }
