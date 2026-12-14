@@ -4,6 +4,8 @@ layout: default
 
 # Computational modelling of terrains
 
+Written by [Hugo Ledoux](https://hledoux.tudelft.xyz), [Ken Arroyo Ohori](https://ken.mx/en/), [Ravi Peters](https://3dgi.nl), and [Maarten Pronk](https://evetion.nl).
+
 An open book about algorithms and methodologies to reconstruct terrains, to manipulate them, and to extract information from them.
 It covers different representations of terrains (eg TINs, rasters, point clouds, contour lines), discusses different applications (visibility analysis, runoff modelling, etc.), presents techniques to handle large datasets, and discusses related topics such as global elevation models and bathymetric datasets.
 
@@ -12,14 +14,13 @@ The course is tailored for MSc students who have already followed an introductor
 
 Each chapter is a lesson in the course, and each lesson is accompanied by a video introducing the key ideas and/or explaining some parts of the lessons.
 
-Written by [Hugo Ledoux](https://3d.bk.tudelft.nl/hledoux), [Ken Arroyo Ohori](https://3d.bk.tudelft.nl/ken), [Ravi Peters](https://3dgi.nl), and [Maarten Pronk](https://evetion.nl).
 
 
 - - -
 
-- [Extra material]({{ site.baseurl }}/extra)
+- [TU Delft course about terrain modelling (GEO1015)](https://geo1015.tudelft.xyz) (where this book is used as the main reference)
 - [YouTube videos]({{ site.baseurl }}/videos)
-- [TU Delft course about terrain modelling (GEO1015)](https://3d.bk.tudelft.nl/courses/geo1015/) (where this book is used as the main reference)
+- [Extra material]({{ site.baseurl }}/extra)
 
 - - -
 
