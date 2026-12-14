@@ -18,9 +18,8 @@ As @fig:ideas shows, there are several potential regions for a rather simple set
 
 In this chapter we present methods that are used in practice to define the spatial extent of a set of points in $bb(R)^(2)$, which implies that the points in a point cloud are first projected to a two-dimensional plane.
 
-#place(float: true, auto,
-  wideblock[
-   #subfigure(
+#place(float: true, auto, wideblock[
+  #subfigure(
     figure(image("figs/ahn3-water.png", width: 100%), caption: []),
     figure(image("figs/facade.jpg", width: 100%, page: 2), caption: []),
     figure(image("figs/footprint.png", width: 100%), caption: []),
@@ -29,8 +28,7 @@ In this chapter we present methods that are used in practice to define the spati
     placement: bottom,
     label: <fig:examples>,
   )
-  ]
-)
+])
 
 #subfigure(
   figure(image("figs/idea.pdf", width: 80%, page: 1), caption: [A set of points in $bb(R)^(2)$]),
@@ -74,13 +72,13 @@ Two examples of convex hulls are in @fig:ideas\b and @fig:properties\a.
 
 For a given set of points, the convex hull is uniquely defined and does not require any parameters (unlike the other methods listed below).
 It is also relatively easy to compute: it can be extracted from the Delaunay triangulation, or computed directly using a specific algorithm.
- An example of the latter is the well-known _gift wrapping algorithm_, shown in @fig:giftwrapping.
+An example of the latter is the well-known _gift wrapping algorithm_, shown in @fig:giftwrapping.
 #subfigure(
   figure(image("figs/giftwrapping.pdf", width: 100%, page: 1), caption: []),
   figure(image("figs/giftwrapping.pdf", width: 100%, page: 2), caption: []),
   columns: (1fr, 1fr),
   caption: [*(a)* First four steps of the gift wrapping algorithm to compute the convex hull. *(b)* The resulting convex hull.],
-  label: <fig:giftwrapping>
+  label: <fig:giftwrapping>,
 )
 It begins with a point that is guaranteed to be on conv($S$) (we can take an 'extreme', such as $a$ in @fig:giftwrapping, because it is the point with the lowest $y$-coordinate), and then picks the point in $S$ (omitting the ones already on conv($S$)) for which the polar angle between the horizontal line and that point ($a$ at this step) is the largest ($b$ in this case), and adds it to conv($S$).
 Then for $b$, the polar angle is calculated from the line $a b$ and the $c$ is chosen since it forms the largest angle.
@@ -98,7 +96,7 @@ Properties convex hull: \
   [*P2*], [All points are on or inside the region],
   [*P3*], [One component],
   [*P4*], [No holes in the region],
-  [*P5*], [$cal(O) (n log  n)$],
+  [*P5*], [$cal(O) (n log n)$],
   table.hline(),
 )
 

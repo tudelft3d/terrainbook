@@ -14,7 +14,7 @@ Our most effective hint for form and relief is the _light_#note[light is used to
 #notefigure(
   image("figs/imhof_cover.jpg", width: 100%),
   caption: [Eduard Imhof's seminal book.],
-  dy:250pt,
+  dy: 250pt,
 ) <fig:imhof_cover>
 // Notice however that using light as a cue has its risks: the wrong light direction can _invert_ the relief, so that mountains are read as valleys (see @sec:vis-hillshading).
 
@@ -31,7 +31,7 @@ Observe that the depiction of terrains is highly _scale-dependent_, since a tech
 == #flex-heading[Perspective views][Perspective views of relief] <sec:vis_history>
 
 The oldest maps (from the Middle Ages) showed mountains depicted from the side, as rows of rounded "molehills"—regular domes arranged in certain patterns.
-@fig:molehills shows three examples taken from Imhof's book. 
+@fig:molehills shows three examples taken from Imhof's book.
 #subfigure(
   figure(image("figs/molehill_1.png", width: 100%), caption: []),
   figure(image("figs/molehill_2.png", width: 100%), caption: []),
@@ -39,7 +39,7 @@ The oldest maps (from the Middle Ages) showed mountains depicted from the side, 
   columns: (1fr, 1fr, 1fr),
   caption: [Early perspective representations showing rows of rounded "molehills" as seen from the side. Figures from #citet(<Imhof65>).],
   label: <fig:molehills>,
-) 
+)
 Notice that the molehills are arranged in a row and are facing the viewer, but that they can also be arranged in other orientations to indicate where the valley is located.
 
 Drawing exactly where the mountains were was not possible because there was neither the need nor the technique to place them correctly on the map.
@@ -82,26 +82,30 @@ Contour lines, also called isolines, are the most important element for the repr
 The algorithms to extract contour lines from a terrain are described in @sec:r-iso (for regular grids) and @sec:tin-iso (for TINs); these algorithms identify the locations where the terrain reaches specific elevation levels.
 In this section, we focus on how the extracted contours should be rendered and depicted.
 
-The spacing between contours, called the _contour interval_#index[contour interval]#note[contour interval], is the vertical distance between successive contour lines. 
-This parameter controls the density of the contour network and determines how much detail is visible in the map. 
+The spacing between contours, called the _contour interval_#index[contour interval]#note[contour interval], is the vertical distance between successive contour lines.
+This parameter controls the density of the contour network and determines how much detail is visible in the map.
 Observe that this parameter is crucial for balancing detail against legibility and that scale affects it directly.
 If we draw contour lines with a width of #qty("0.5", "mm"), then this width will be used at all scales. At very small scales (eg #num("1"):#num("100000")) the contour interval must be chosen such that the line spacing remains legible at the given scale.
 One usually chooses a contour interval that is a multiple of 10, 20, or 50 metres, depending on the terrain and the map's scale, and based on the terrain's general relief: very steep slopes (eg alpine regions with gradients up to potentially #qty("45", "deg")) will require larger intervals to maintain legibility.
 
 // Scale is crucial: it determines the physical size of the map relative to the terrain extent, and it directly influences the choice of contour interval. A small scale (large map) can accommodate fine contour intervals without clutter, whereas a large scale (small map) requires coarser intervals to maintain readability.
 // - scale is very important to select the contour interval and stuff in Imhof book
-#place(float: true, auto,
-  wideblock[
-    #subfigure(
-      figure(image("figs/interval_10.pdf", width: 100%), caption: [contour interval = #qty("10", "m")]),
-      figure(image("figs/interval_100.pdf", width: 100%), caption: [contour interval = #qty("100", "m")]),
-      columns: (1fr, 1fr),
-      caption: [Increasing the contour interval from #qty("10", "m") to #qty("100", "m") decreases visual clutter.],
-      placement: auto,
-      label: <fig:contour_interval_comparison>,
-    ) 
-  ]
-)
+#place(float: true, auto, wideblock[
+  #subfigure(
+    figure(
+      image("figs/interval_10.pdf", width: 100%),
+      caption: [contour interval = #qty("10", "m")],
+    ),
+    figure(
+      image("figs/interval_100.pdf", width: 100%),
+      caption: [contour interval = #qty("100", "m")],
+    ),
+    columns: (1fr, 1fr),
+    caption: [Increasing the contour interval from #qty("10", "m") to #qty("100", "m") decreases visual clutter.],
+    placement: auto,
+    label: <fig:contour_interval_comparison>,
+  )
+])
 
 A smaller interval reveals more detail but increases visual clutter, while a larger interval provides a cleaner, more general view of the terrain.
 
@@ -120,11 +124,11 @@ This is called an index contour and one example is shown in @fig:contour_index.
 
 ==== Intermediate contours
 The steepest slopes in an area can dictate the contour interval, but in areas where the terrain is relatively flat, the spacing between index contours becomes too large and detail is lost.
-For those areas, intermediate contours can be added. 
+For those areas, intermediate contours can be added.
 As shown in @fig:contour_intermediate, these are typically drawn with a dashed line to distinguish them from the solid index contours.
 #figure(
   image("figs/contourintemediate.png", width: 100%),
-    caption: [With a contour interval of #qty("20", "m") we can add intermediate contours between the index contours where the terrain is relatively flat, here some manually picked lines are shown with a dashed line.],
+  caption: [With a contour interval of #qty("20", "m") we can add intermediate contours between the index contours where the terrain is relatively flat, here some manually picked lines are shown with a dashed line.],
   placement: auto,
 ) <fig:contour_intermediate>
 
@@ -158,8 +162,16 @@ The resulting hillshade image is shown in @fig:hillshade_nw; this hillshade has 
 
 
 #subfigure(
-  figure(image("figs/hillshade/hillshade_nw.png", width: 100%), caption: [Hillshade with light from North-West (#sym.arrow.br)]), <fig:hillshade_nw>,
-  figure(image("figs/hillshade/hillshade_se.png", width: 100%), caption: [Hillshade with light from South-East (#sym.arrow.tl)]), <fig:hillshade_se>,
+  figure(
+    image("figs/hillshade/hillshade_nw.png", width: 100%),
+    caption: [Hillshade with light from North-West (#sym.arrow.br)],
+  ),
+  <fig:hillshade_nw>,
+  figure(
+    image("figs/hillshade/hillshade_se.png", width: 100%),
+    caption: [Hillshade with light from South-East (#sym.arrow.tl)],
+  ),
+  <fig:hillshade_se>,
   columns: (1fr, 1fr),
   caption: [Two hillshades for the terrain from @fig:tasmania_dem_01. Observe how the same terrain is perceived differently when the light comes from different directions: in *(a)* we perceive mountains, and in *(b)* we see peaks as valleys and the water appears at higher altitude.],
   placement: auto,
@@ -193,8 +205,10 @@ As above and in @fig:hillshade-params, for a cell $c_"ij"$, its gradient is $alp
   placement: auto,
 ) <fig:hillshade-params>
 
-$ "hillshade"_(i j) = 255 dot.op &[(cos(pi/2 - gamma) cos(alpha_(i j))) + \
-&(sin(pi/2 - gamma) sin(alpha_(i j)) cos(psi - theta_(i j)))] $ <eq:hillshade>
+$
+  "hillshade"_(i j) = 255 dot.op &[(cos(pi/2 - gamma) cos(alpha_(i j))) + \
+    &(sin(pi/2 - gamma) sin(alpha_(i j)) cos(psi - theta_(i j)))]
+$ <eq:hillshade>
 
 Notice that: (1) all angles need to be in radians; (2) if $"hillshade"_"i j" < 0$ then $"hillshade"_"ij" = 0$.
 
@@ -207,20 +221,24 @@ Multi-directional hillshading combines multiple light sources at different angle
 The resulting image will have a more dynamic and three-dimensional appearance, with shadows and highlights that are more accurately represented; @fig:multi_hillshade shows an example.
 
 Robert Mark's 1992 paper proposes a standard: 4 sources are used (azimuths at #qty("225", "deg"), #qty("270", "deg"), #qty("315", "deg"), and #qty("360", "deg")) #note[GDAL (and QGIS) uses the same 4 angles] with the height of the sun ($gamma$) constant at #qty("30", "deg").
-The weights to apply to each of the 4 hillshades are per pixel, and are linked to the aspect of the pixel.  
+The weights to apply to each of the 4 hillshades are per pixel, and are linked to the aspect of the pixel.
 
-#place(float: true, auto,
-  wideblock[
-    #subfigure(
-      figure(image("figs/hillshade/hillshade_nw.png", width: 100%), caption: [Hillshade with single light source (NW)]),
-      figure(image("figs/hillshade/multi_hillshade.png", width: 100%), caption: [Multi-directional hillshade]), 
-      columns: (1fr, 1fr),
-      caption: [Example of multi-directional hillshade for the terrain shown in @fig:tasmania_dem_01.],
-      placement: auto,
-      label: <fig:multi_hillshade>,
-    )
-  ]
-)
+#place(float: true, auto, wideblock[
+  #subfigure(
+    figure(
+      image("figs/hillshade/hillshade_nw.png", width: 100%),
+      caption: [Hillshade with single light source (NW)],
+    ),
+    figure(
+      image("figs/hillshade/multi_hillshade.png", width: 100%),
+      caption: [Multi-directional hillshade],
+    ),
+    columns: (1fr, 1fr),
+    caption: [Example of multi-directional hillshade for the terrain shown in @fig:tasmania_dem_01.],
+    placement: auto,
+    label: <fig:multi_hillshade>,
+  )
+])
 
 
 == #flex-heading[Colour + shading][Combining colour and shading] <sec:vis-colour>
@@ -235,7 +253,7 @@ Therefore, they are not sufficient to represent terrain.
 ) <fig:colour_ramps>
 
 Elevation colouring, also called _hypsometric tints_#index[hypsometric tints]#note[hypsometric tints], on the other hand, gives a sense of absolute elevation but not of form.
-It assigns a colour to elevation bands along a ramp (either continuous or discrete), and every pixel gets its colour purely from its $z$-value (absolute elevation). 
+It assigns a colour to elevation bands along a ramp (either continuous or discrete), and every pixel gets its colour purely from its $z$-value (absolute elevation).
 @fig:colour_ramps shows three widely used ramps:
 / Natural Earth tones: green for lowlands, yellow/brown for hills, white for snow-capped peaks (as used in @fig:tasmania_dem_01). It has the advantage of being immediately legible by everyone; the lightness progression is good, and summits are easily identifiable. A major drawback in practice is that many people misread elevation colours as climate or vegetation information.
 / Viridis: a perceptually uniform colour ramp where every equal elevation jump looks like an equally-sized colour change. Furthermore, it is robust for colourblind and greyscale printing. This is the default in many (generic, not GIS-related) visualisation libraries (such as `matplotlib`). However, for depicting terrains, it has drawbacks: the dark purple used for low elevation can be misread as "deep/sea", and its strong saturation can compete with a hillshade underneath.
@@ -249,18 +267,22 @@ The combination of the two is arguably the best way to represent terrain so that
 @fig:hillshade_colours shows the same terrain with the same hypsometric tints, but with a hillshade applied.
 Observe that with this one can get both an idea of the absolute elevation and of the morphology of the area.
 
-#place(float: true, auto,
-  wideblock[
-    #subfigure(
-      figure(image("figs/hillshade/dem_01_colour_hillshade.jpg", width: 100%), caption: [Natural Earth tones]), 
-      figure(image("figs/hillshade/dem_01_imhof_hillshade.jpg", width: 100%), caption: [Imhof's tints]), 
-      columns: (1fr, 1fr),
-      caption: [Hillshades, combined with two colour ramps, applied to @fig:tasmania_dem_01.],
-      placement: auto,
-      label: <fig:hillshade_colours>,
-    )
-  ]
-)
+#place(float: true, auto, wideblock[
+  #subfigure(
+    figure(
+      image("figs/hillshade/dem_01_colour_hillshade.jpg", width: 100%),
+      caption: [Natural Earth tones],
+    ),
+    figure(
+      image("figs/hillshade/dem_01_imhof_hillshade.jpg", width: 100%),
+      caption: [Imhof's tints],
+    ),
+    columns: (1fr, 1fr),
+    caption: [Hillshades, combined with two colour ramps, applied to @fig:tasmania_dem_01.],
+    placement: auto,
+    label: <fig:hillshade_colours>,
+  )
+])
 
 These were obtained by applying a transparency of ~60% to the coloured terrain, which is overlaid on a simple greyscale hillshade.
 But other methods exist, for instance where the colour of the ramp is multiplied (darkened) by the value of the hillshade.
@@ -270,7 +292,7 @@ This way, the colour (which represents the elevation) stays the same, but its li
 // #pagebreak()
 == Tanaka contours <sec:tanaka>
 
-The so-called "Tanaka contours", named after the cartographer Kitirô Tanaka who formalised the concept in 1950, is a visualisation method that (1) shades contour lines and (2) uses flat area tones to give a better impression of the relief of a terrain. 
+The so-called "Tanaka contours", named after the cartographer Kitirô Tanaka who formalised the concept in 1950, is a visualisation method that (1) shades contour lines and (2) uses flat area tones to give a better impression of the relief of a terrain.
 @fig:tanaka_original shows a figure from the original paper, and the cover of this book shows the same technique applied to an actual area somewhere in Tasmania (Australia).
 #notefigure(
   image("figs/tanaka_original.png", width: 100%),
@@ -300,18 +322,22 @@ The brightness of a location is then given by the portion of the sky that it see
 A location on a ridge or on a plateau sees most of the sky and is rendered bright, while the bottom of a deep valley sees almost none and is rendered dark.
 
 // Figure generated with visualisation/figs/hillshade/svf_dem.py
-#place(float: true, auto,
-  wideblock[
-    #subfigure(
-      figure(image("figs/hillshade/dem_01_svf.jpg", width: 100%), caption: [SVF visualisation]),
-      figure(image("figs/hillshade/dem_01_svf_hillshade.jpg", width: 100%), caption: [SVF combined with the hillshade]),
-      columns: (1fr, 1fr),
-      caption: [SVF-based hillshading of the terrain from @fig:tasmania_dem_01, computed with $n = 16$ directions and a search radius $R = #qty("1", "km")$: *(a)* the SVF alone---the enclosed valleys are the darkest, and the flat cells (the river and the plateau) the brightest since nothing obstructs the sky there; *(b)* the SVF drawn as a semi-transparent layer over the hillshade from @fig:hillshade.],
-      placement: auto,
-      label: <fig:svf-hillshade>,
-    )
-  ]
-)
+#place(float: true, auto, wideblock[
+  #subfigure(
+    figure(
+      image("figs/hillshade/dem_01_svf.jpg", width: 100%),
+      caption: [SVF visualisation],
+    ),
+    figure(
+      image("figs/hillshade/dem_01_svf_hillshade.jpg", width: 100%),
+      caption: [SVF combined with the hillshade],
+    ),
+    columns: (1fr, 1fr),
+    caption: [SVF-based hillshading of the terrain from @fig:tasmania_dem_01, computed with $n = 16$ directions and a search radius $R = #qty("1", "km")$: *(a)* the SVF alone---the enclosed valleys are the darkest, and the flat cells (the river and the plateau) the brightest since nothing obstructs the sky there; *(b)* the SVF drawn as a semi-transparent layer over the hillshade from @fig:hillshade.],
+    placement: auto,
+    label: <fig:svf-hillshade>,
+  )
+])
 
 @fig:svf-hillshade shows the technique for the terrain from @fig:tasmania_dem_01.
 The main drawback of the technique is that the result tells us less about the shape of the slope.
@@ -335,7 +361,7 @@ Their lowland colours vary with climate/vegetation (olives/greens in humid regio
 
 == Exercises
 
-+ Explain why hachures encode the same information as a hillshade: which terrain property determines the direction of a hachure, and which one determines its thickness? 
++ Explain why hachures encode the same information as a hillshade: which terrain property determines the direction of a hachure, and which one determines its thickness?
 + A map at a scale of 1:#num("50000") shows a slope of #qty("20", "deg"). If the contour interval is #qty("20", "m"), what is the horizontal distance between 2 successive contour lines on the map (in mm)? Is the map still legible, knowing that the contour lines themselves are #qty("0.5", "mm") wide? (1 mm on the map corresponds to #qty("50", "m") on the ground.)
 + In @eq:hillshade, show that a flat cell is rendered as $255 sin gamma$. What is the hillshade value of a flat cell when the sun is at an elevation of #qty("45", "deg")? And what happens to the image when the sun is at the zenith ($gamma = pi/2$)? Explain why a light source at an angle, and not a vertical one, is used to reveal the form of the terrain.
 + Look at @fig:svf-hillshade. (a) Why are the flat areas (the river and the plateau) the brightest cells in the SVF image? (b) The SVF was computed with $n = 16$ directions and a search radius $R = #qty("1", "km")$. What would change in the image if $R$ were reduced to #qty("100", "m")? And if $n$ were reduced to 4?
