@@ -123,7 +123,7 @@ $  tan alpha = sqrt((frac(partial z, partial x))^(2) +(frac(partial z, partial y
 and the aspect as:
 $  tan theta = frac(frac(partial z, partial x), frac(partial z, partial y))  $
 
-The value of $theta$ should be resolved for the correct trigonometric quadrant, and if $frac(partial z, partial y) = 0$ then it means the aspect should be handled differently (considering only the variation in the south-north direction).
+The value of $theta$ should be resolved for the correct trigonometric quadrant, and if $frac(partial z, partial y) = 0$ then it means the aspect should be handled differently (considering only the variation in the east-west direction).
 
 For the case in @fig:slope_grid, the gradient would be #qty("39.5", "degree") and the aspect would be #qty("194.0", "degree").
 
